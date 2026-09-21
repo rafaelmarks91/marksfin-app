@@ -1,0 +1,11 @@
+<svg width="640" height="180" viewBox="0 0 640 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">MarksFin — opção B, Monograma</title><desc id="d">Monograma geométrico combinando M e F.</desc>
+  <rect width="640" height="180" rx="28" fill="white"/>
+  <g transform="translate(30 30)">
+    <rect width="120" height="120" rx="30" fill="#5B5FEF"/>
+    <path d="M27 88V34L58 64L89 34V88" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M89 42H104M89 64H100" stroke="#59E5D7" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <text x="178" y="106" fill="#202B2A" font-family="Inter,Arial,sans-serif" font-size="60" font-weight="760" letter-spacing="-2.8">MarksFin</text>
+  <circle cx="440" cy="94" r="6" fill="#00A99D"/>
+</svg>

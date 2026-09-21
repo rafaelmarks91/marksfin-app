@@ -1,0 +1,170 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--text-primary);
+  background: var(--surface-page);
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* App shell layout — mobile-first, bottom nav below 768px, sidebar from 768px up. */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  display: none;
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100vh;
+}
+
+.app-topbar {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-card);
+}
+
+.app-active-space {
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.app-active-space--mobile {
+  display: block;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) calc(var(--space-8) + 56px);
+}
+
+.app-nav {
+  display: flex;
+}
+
+.app-nav--bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  justify-content: space-around;
+  align-items: center;
+  background: var(--surface-card);
+  border-top: 1px solid var(--border-default);
+  padding: var(--space-1) 0;
+}
+
+.app-nav--sidebar {
+  display: none;
+}
+
+.app-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  border-radius: var(--radius-control);
+}
+
+.app-nav__link--active {
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    flex-direction: row;
+  }
+
+  .app-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 240px;
+    flex-shrink: 0;
+    padding: var(--space-6) var(--space-4);
+    background: var(--surface-card);
+    border-right: 1px solid var(--border-default);
+  }
+
+  .app-brand__name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--brand-deep);
+  }
+
+  .app-nav--sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .app-nav--sidebar .app-nav__link {
+    justify-content: flex-start;
+  }
+
+  .app-nav--bottom {
+    display: none;
+  }
+
+  .app-topbar {
+    display: none;
+  }
+
+  .app-active-space--mobile {
+    display: none;
+  }
+
+  .app-main {
+    padding: var(--space-8);
+  }
+}

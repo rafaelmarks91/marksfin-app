@@ -1,0 +1,13 @@
+<svg width="610" height="120" viewBox="0 0 610 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">MarksFin — versão negativa</title><desc id="d">Logotipo MarksFin para uso sobre fundo escuro.</desc>
+  <g>
+    <rect width="120" height="120" rx="32" fill="#FFFFFF" fill-opacity="0.1"/>
+    <rect x="24" y="67" width="14" height="27" rx="7" fill="#59E5D7"/>
+    <rect x="53" y="48" width="14" height="46" rx="7" fill="#00D1C1"/>
+    <rect x="82" y="28" width="14" height="66" rx="7" fill="#FFB020"/>
+    <path d="M25 58L50 38L65 49L94 20" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 20H94V32" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="148" y="73" fill="white" font-family="Inter,Arial,sans-serif" font-size="58" font-weight="720" letter-spacing="-2">MarksFin</text>
+  <text x="151" y="102" fill="#59E5D7" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="650" letter-spacing="2">CLAREZA EM MOVIMENTO</text>
+</svg>

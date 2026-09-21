@@ -1,0 +1,9 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+  <title id="t">Ícone MarksFin</title><desc id="d">Gráfico ascendente da MarksFin.</desc>
+  <rect width="512" height="512" rx="136" fill="#0B4945"/>
+  <rect x="102" y="286" width="58" height="112" rx="29" fill="#59E5D7"/>
+  <rect x="226" y="206" width="58" height="192" rx="29" fill="#00A99D"/>
+  <rect x="350" y="122" width="58" height="276" rx="29" fill="#FFB020"/>
+  <path d="M106 249L213 164L277 211L398 91" stroke="white" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M347 91H398V142" stroke="white" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

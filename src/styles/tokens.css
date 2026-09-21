@@ -1,0 +1,30 @@
+:root {
+  --brand-primary: #00a99d;
+  --brand-primary-hover: #008f85;
+  --brand-deep: #0b4945;
+  --brand-indigo: #5b5fef;
+  --brand-mint: #59e5d7;
+  --brand-mango: #ffb020;
+
+  --status-positive: #23855b;
+  --status-negative: #ff5c5c;
+  --status-warning: #b86f00;
+
+  --text-primary: #202b2a;
+  --text-secondary: #667371;
+  --surface-page: #f4f7f6;
+  --surface-card: #ffffff;
+  --border-default: #dce5e3;
+  --focus-ring: #5b5fef;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-modal: 20px;
+  --shadow-floating: 0 16px 40px rgb(11 73 69 / 14%);
+}
