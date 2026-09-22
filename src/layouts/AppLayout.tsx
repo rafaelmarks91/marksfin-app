@@ -1,25 +1,54 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
-const navItems = [
+import { Button } from "../components/Button";
+import { useAuth } from "../features/auth/AuthContext";
+
+const bottomNavItems = [
   { to: "/", label: "Visão geral", end: true },
   { to: "/lancamentos", label: "Lançamentos", end: false },
   { to: "/contas", label: "Contas", end: false },
-  { to: "/perfil", label: "Mais", end: false },
+  { to: "/mais", label: "Mais", end: false },
 ];
 
+const sidebarNavItems = [
+  { to: "/", label: "Visão geral", end: true },
+  { to: "/lancamentos", label: "Lançamentos", end: false },
+  { to: "/contas", label: "Contas", end: false },
+  { to: "/categorias", label: "Categorias", end: false },
+  { to: "/compartilhamento", label: "Compartilhamento", end: false },
+  { to: "/perfil", label: "Perfil e segurança", end: false },
+];
+
+const roleLabel: Record<"OWNER" | "VIEWER", string> = {
+  OWNER: "Proprietário",
+  VIEWER: "Visualizador",
+};
+
 export function AppLayout() {
+  const { spaceName, role, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
         <div className="app-brand">
-          <span className="app-brand__name">MarksFin</span>
+          <img
+            src="/brand/logo-marksfin-transparente.svg"
+            alt="MarksFin"
+            className="app-brand__logo"
+          />
         </div>
         <div className="app-active-space">
-          <strong>Finanças de —</strong>
-          <span> · Proprietário</span>
+          <strong>{spaceName}</strong>
+          <span> · {roleLabel[role]}</span>
         </div>
         <nav aria-label="Navegação principal" className="app-nav app-nav--sidebar">
-          {navItems.map((item) => (
+          {sidebarNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -32,14 +61,25 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="app-sidebar__footer">
+          <Button variant="ghost" onClick={handleLogout}>
+            Sair
+          </Button>
+        </div>
       </aside>
 
       <div className="app-content">
         <header className="app-topbar">
-          <div className="app-active-space app-active-space--mobile">
-            <strong>Finanças de —</strong>
-            <span> · Proprietário</span>
+          <div className="app-topbar__brand">
+            <img src="/brand/icone-marksfin.svg" alt="MarksFin" className="app-topbar__icon" />
+            <div className="app-active-space app-active-space--mobile">
+              <strong>{spaceName}</strong>
+              <span> · {roleLabel[role]}</span>
+            </div>
           </div>
+          <Button variant="ghost" className="app-topbar__logout" onClick={handleLogout}>
+            Sair
+          </Button>
         </header>
 
         <main className="app-main">
@@ -47,7 +87,7 @@ export function AppLayout() {
         </main>
 
         <nav aria-label="Navegação principal" className="app-nav app-nav--bottom">
-          {navItems.map((item) => (
+          {bottomNavItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

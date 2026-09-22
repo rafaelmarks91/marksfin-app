@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+package-lock.json
+
+# Documentação e marca do kit — mantidos como aprovados, não reformatar
+*.md
+*.html
+*.svg
+assets/
+public/

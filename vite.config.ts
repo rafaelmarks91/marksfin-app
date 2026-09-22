@@ -44,6 +44,21 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    // O ECharts (isolado no chunk "echarts-vendor" abaixo) fica pouco acima do
+    // limite padrão mesmo já tree-shaken aos módulos usados — é esperado e
+    // cacheável a longo prazo pelo navegador, por isso o limite é ajustado.
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/echarts") || id.includes("node_modules/zrender")) {
+            return "echarts-vendor";
+          }
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
