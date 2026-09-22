@@ -91,11 +91,11 @@ Um proxy reverso encerra o HTTPS e encaminha `/api` para o back-end e as demais 
 | Gráficos | Apache ECharts |
 | Back-end | Node.js, Fastify e TypeScript |
 | Validação | Zod |
-| ORM | Prisma com provedor MySQL/MariaDB |
+| Acesso a dados | Driver `mariadb` + stored procedures (PBD) — sem ORM |
 | Banco | MariaDB 11 |
 | Testes | Vitest, Testing Library e Fastify inject |
 | PWA | vite-plugin-pwa |
-| Infraestrutura | Docker Compose e Caddy ou Traefik |
+| Infraestrutura | PM2 (processo da API) + Apache (vhost e front estático) |
 
 ### Estrutura do repositório
 
@@ -307,7 +307,9 @@ A listagem de lançamentos aceita `from`, `to`, `accountId`, `categoryId`, `type
 - Tokens de recuperação e convite gerados com fonte criptograficamente segura, armazenados somente como hash e invalidados após uso.
 - Proteção CSRF para operações mutáveis, caso a arquitetura de cookie exija.
 - Limitação de tentativas em login, recuperação de senha e aceite de convite.
-- Validação de entrada na borda da API e consultas parametrizadas via ORM.
+- Validação de forma de entrada na borda da API (Zod); toda regra de negócio e todo acesso a
+  dado vive em stored procedures (PBD) — a API nunca monta ou executa SQL direto nas tabelas de
+  negócio. Ver [Acesso a dados: stored procedures (PBD)](#acesso-a-dados-stored-procedures-pbd).
 - CORS restrito ao domínio da aplicação.
 - Cabeçalhos de segurança, incluindo CSP, HSTS e bloqueio de MIME sniffing.
 - Segredos somente em variáveis de ambiente ou arquivo protegido, nunca no repositório.
@@ -317,7 +319,40 @@ A listagem de lançamentos aceita `from`, `to`, `accountId`, `categoryId`, `type
 
 ### Autorização recomendada
 
-Cada serviço recebe `authenticatedUserId` e `spaceId`. Antes de acessar o recurso, carrega a associação ativa em `space_members`. Operações de escrita exigem `OWNER`. O recurso consultado também deve possuir o mesmo `space_id`, evitando referência cruzada por identificador.
+Cada serviço recebe `authenticatedUserId` e `spaceId` e repassa os dois como parâmetros do PBD.
+A própria stored procedure valida a associação ativa em `space_members` antes de ler ou escrever
+qualquer coisa — o backend não decide autorização em código, só encaminha a identidade
+autenticada. Operações de escrita exigem `OWNER`; o recurso consultado também deve possuir o
+mesmo `space_id`, evitando referência cruzada por identificador. Ver ADR-002 em
+[architecture-decisions.md](https://github.com/rafaelmarks91/marksfin-api/blob/main/architecture-decisions.md)
+do repositório da API.
+
+### Acesso a dados: stored procedures (PBD)
+
+Seguindo o mesmo padrão do TeraOdonto, o MarksFin não usa um ORM para regra de negócio. O
+backend chama exclusivamente:
+
+```sql
+CALL sp_sys_execucao_pbd(?, @object_output);
+SELECT @object_output AS object_output;
+```
+
+O parâmetro é um JSON com `sys_id`, `pbd_id` (qual operação executar), `pbd_versao` e os campos
+específicos da operação; a procedure devolve `{ success, code, message, data, errors, meta }`. A
+lista de `pbd_id` previstos para o MVP, mapeados aos endpoints deste contrato, fica em
+[backend-backlog.md](https://github.com/rafaelmarks91/marksfin-api/blob/main/backend-backlog.md)
+no repositório da API — nenhuma procedure existe ainda, então o backend falha explicitamente
+(nunca simula sucesso) enquanto a procedure correspondente não for escrita no banco.
+
+Diferente do TeraOdonto (que separa por vários schemas), o MarksFin não é um produto
+comercializado: todas as tabelas e procedures ficam num schema único, o próprio banco
+`marksfin`, evitando overhead de versionamento entre múltiplos schemas.
+
+Isso também tira o Prisma do projeto: sem ORM para regra de negócio, `prisma/schema.prisma`
+deixa de fazer sentido como fonte de verdade. O schema vira SQL puro e versionado em
+`src/database/migrations/*.sql` no repositório da API, aplicado por um runner simples (mesmo
+padrão do TeraOdonto) — o [MODELO-DE-DADOS.md](./MODELO-DE-DADOS.md) continua sendo a
+documentação de leitura do schema.
 
 ## 7. Regras financeiras
 
@@ -363,23 +398,32 @@ O MVP será instalável, mas não permitirá alterações offline. Arquivos est�
 
 ## 11. Implantação
 
-Serviços sugeridos no Docker Compose:
+O MVP é implantado no mesmo servidor compartilhado que já hospeda o TeraOdonto, seguindo o
+padrão em uso lá: PM2 mantém o processo Node da API vivo, e um vhost Apache local faz o proxy
+reverso e serve os arquivos estáticos do front.
 
 ```text
-reverse-proxy  → HTTPS e roteamento
-web            → arquivos estáticos do React
-api            → Node.js/Fastify
-db             → MariaDB em volume persistente
-backup         → rotina de backup criptografado
+Apache (vhost)  → HTTPS, arquivos estáticos do front (build do Vite) e proxy_pass de /api
+PM2             → processo Node.js/Fastify da API (marksfin-api), restrito a 127.0.0.1
+MariaDB         → banco dedicado do MarksFin, acessível apenas localmente no servidor
+backup          → rotina de backup criptografado
 ```
+
+Portas já ocupadas nesse servidor pelo TeraOdonto: `teraodonto-api` em `3000` e
+`teraodonto-site` em `3001` (ambos também via PM2 + Apache). O MarksFin usa `3333` para a API
+— configurável por `PORT` em `.env` — evitando qualquer conflito. O front do MarksFin é uma SPA
+estática (build do Vite), então não precisa de processo PM2 próprio: o Apache serve os arquivos
+diretamente pelo `DocumentRoot`.
 
 ### Requisitos operacionais
 
-- Apenas portas 80 e 443 expostas publicamente.
-- MariaDB e API em rede privada; a API pode ser alcançada somente pelo proxy.
-- Verificação de saúde para API e banco.
-- Reinício automático dos serviços.
-- Migrações executadas como etapa explícita de implantação, nunca por cada réplica ao iniciar.
+- Apenas portas 80 e 443 expostas publicamente pelo Apache.
+- MariaDB e a API acessíveis somente localmente no servidor (`HOST=127.0.0.1` na API); a API só
+  é alcançada pelo vhost Apache.
+- Verificação de saúde para API (`/api/v1/health`) e banco.
+- PM2 reinicia o processo automaticamente em caso de falha (`autorestart`).
+- Migrações executadas como etapa explícita de implantação, nunca automaticamente ao iniciar o
+  processo.
 - Backup diário, retenção de 7 diários e 4 semanais como ponto de partida.
 - Cópia de backup fora do servidor principal.
 - Teste periódico de restauração; backup não testado não é garantia de recuperação.
@@ -388,8 +432,10 @@ backup         → rotina de backup criptografado
 
 ```dotenv
 NODE_ENV=production
+HOST=127.0.0.1
+PORT=3333
 APP_ORIGIN=https://financas.exemplo.com
-DATABASE_URL=mysql://usuario:senha@db:3306/marksfin
+DATABASE_URL=mysql://usuario:senha@127.0.0.1:3306/marksfin
 SESSION_SECRET=valor-aleatorio-longo
 INVITATION_TOKEN_TTL_HOURS=168
 PASSWORD_RESET_TTL_MINUTES=30
@@ -461,7 +507,9 @@ O arquivo real não deve ser versionado. O repositório deve fornecer apenas `.e
 
 - Provedor de e-mail transacional ou SMTP próprio.
 - Domínio de produção.
-- Caddy ou Traefik como proxy reverso.
+- Provisionamento do MariaDB de produção nesse servidor compartilhado (instância própria ou
+  banco dedicado em uma instância existente) — proxy reverso já definido: Apache, igual ao
+  TeraOdonto.
 - Local externo para os backups.
 - Nome definitivo do produto.
 - Inclusão de cartões e parcelas na primeira versão pública ou somente na segunda etapa.

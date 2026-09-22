@@ -111,3 +111,11 @@ audit_logs(space_id, created_at)
 4. Mudanças destrutivas usam duas entregas: primeiro compatibilidade, depois remoção.
 5. Backups são realizados antes de migrações de risco.
 
+Sem ORM: as migrações são arquivos `.sql` puros, versionados em
+`marksfin-api/src/database/migrations/` e aplicados em ordem por `npm run db:migrate` — mesmo
+padrão do TeraOdonto. `0001_core_schema.sql` cria as tabelas acima; `0002_pbd_infrastructure.sql`
+cria `sys_pbd_ctrl` e a procedure `sp_sys_execucao_pbd` (ver
+[acesso a dados via PBD](./documentacao-tecnica.md#acesso-a-dados-stored-procedures-pbd)). Toda
+regra de negócio (criar lançamento, transferência atômica, cálculo de saldo etc.) entra depois
+como novas stored procedures, nunca como query solta no backend.
+

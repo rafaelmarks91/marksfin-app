@@ -7,7 +7,7 @@ Legenda: `P0` obrigatório para primeira entrega; `P1` importante logo após; `P
 - [ ] `P0` Criar monorepo com workspaces.
 - [ ] `P0` Configurar TypeScript estrito, lint, formatação e testes.
 - [ ] `P0` Subir MariaDB local com volume persistente.
-- [ ] `P0` Configurar Prisma e migrações.
+- [x] `P0` Configurar MariaDB e migrações SQL (schema único, stored procedures/PBD).
 - [ ] `P0` Implementar logs estruturados e `requestId`.
 - [ ] `P0` Implementar endpoint de saúde.
 - [ ] `P0` Criar pipeline de verificação: lint, tipos, testes e build.

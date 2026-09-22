@@ -22,14 +22,14 @@ Disponibilizar uma aplicação web responsiva e instalável que permita ao propr
 | Front-end | React + Vite |
 | Back-end | Node.js + Fastify |
 | Banco | MariaDB |
-| ORM | Prisma |
+| Acesso a dados | Stored procedures (PBD) via driver `mariadb` — sem ORM |
 | Contratos | Zod |
 | Cache de requisições | TanStack Query |
 | Formulários | React Hook Form |
 | Gráficos | Apache ECharts |
 | Testes | Vitest + Testing Library |
 | PWA | vite-plugin-pwa |
-| Hospedagem | Docker Compose + Caddy |
+| Hospedagem | PM2 + Apache (vhost), servidor compartilhado com o TeraOdonto |
 
 Usar a versão LTS ativa do Node.js no início da implementação e registrá-la em `.nvmrc` e `package.json#engines`. Fixar versões por lockfile.
 
@@ -39,7 +39,7 @@ Usar a versão LTS ativa do Node.js no início da implementação e registrá-la
 marksfin/
 ├── apps/
 │   ├── api/
-│   │   ├── prisma/
+│   │   ├── src/database/migrations/
 │   │   ├── src/modules/
 │   │   ├── src/plugins/
 │   │   └── src/shared/
@@ -82,7 +82,7 @@ O comando `dev` deve iniciar API e front-end juntos. O banco local será iniciad
 
 - Criar workspace npm e os projetos `api`, `web` e `contracts`.
 - Configurar TypeScript estrito, lint, formatação e testes.
-- Configurar MariaDB local, Prisma e primeira migração.
+- Configurar MariaDB local e primeira migração SQL (stored procedures/PBD, sem ORM).
 - Criar tratamento padronizado de erros, logs e endpoint `/health`.
 - Implementar tokens visuais e shell responsivo da aplicação.
 
@@ -116,7 +116,8 @@ O comando `dev` deve iniciar API e front-end juntos. O banco local será iniciad
 - Exportação CSV exclusiva do proprietário.
 - Manifesto PWA e ícones.
 - Testes ponta a ponta dos fluxos críticos.
-- Docker de produção, HTTPS, backup e restauração testada.
+- Implantação em produção via PM2 (API) + Apache (vhost e arquivos estáticos do front),
+  HTTPS, backup e restauração testada.
 
 ## Definição de pronto
 
