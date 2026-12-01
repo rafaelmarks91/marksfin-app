@@ -1,19 +1,8 @@
-export type AccountType = "CHECKING" | "SAVINGS" | "CASH" | "INVESTMENT" | "OTHER";
 export type AccountProfile = "PF" | "PJ";
-export type CategoryType = "INCOME" | "EXPENSE";
-export type TransactionType = "INCOME" | "EXPENSE" | "TRANSFER_IN" | "TRANSFER_OUT";
+/** TRANSFER = transferência PJ→PF: lançada na planilha PJ, entra automaticamente na PF. */
+export type CategoryType = "INCOME" | "EXPENSE" | "TRANSFER";
 export type SpaceRole = "OWNER" | "VIEWER";
 export type InvitationStatus = "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED";
-
-export interface Account {
-  id: string;
-  name: string;
-  type: AccountType;
-  profile: AccountProfile;
-  balance: string;
-  color: string;
-  isArchived: boolean;
-}
 
 export interface Category {
   id: string;
@@ -24,42 +13,58 @@ export interface Category {
   isArchived: boolean;
 }
 
-export interface Transaction {
-  id: string;
-  accountId: string;
-  categoryId: string | null;
-  type: TransactionType;
-  amount: string;
-  description: string;
-  transactionDate: string;
-  notes: string | null;
+export interface PjMonthSummary {
+  opening: string;
+  income: string;
+  expense: string;
+  transfer: string;
+  result: string;
+  closing: string;
+  /** Despesas do mês ainda não pagas. */
+  expenseOpen: string;
+  /** Despesas não pagas acumuladas até o fim do mês (inclui meses anteriores). */
+  openAccumulated: string;
+  /** Saldo descontando só as despesas pagas (`closing` + `openAccumulated`). */
+  closingPaid: string;
 }
 
-export interface CategoryBreakdownItem {
+export interface PfMonthSummary {
+  opening: string;
+  transferIn: string;
+  income: string;
+  expense: string;
+  result: string;
+  closing: string;
+  /** Despesas do mês ainda não pagas. */
+  expenseOpen: string;
+  /** Despesas não pagas acumuladas até o fim do mês (inclui meses anteriores). */
+  openAccumulated: string;
+  /** Saldo descontando só as despesas pagas (`closing` + `openAccumulated`). */
+  closingPaid: string;
+}
+
+export interface MonthlySummaryItem {
+  month: string;
+  pj: PjMonthSummary;
+  pf: PfMonthSummary;
+}
+
+export interface CategoryExpense {
   categoryId: string;
   name: string;
-  color: string;
+  icon: string | null;
+  color: string | null;
   amount: string;
-}
-
-export interface DashboardSeriesPoint {
-  date: string;
-  balance: string;
 }
 
 export interface Dashboard {
   month: string;
-  balance: string;
-  income: string;
-  expense: string;
-  result: string;
-  previousMonthResult: string;
-  categoryBreakdown: CategoryBreakdownItem[];
-  series: DashboardSeriesPoint[];
+  expenseByCategory: { pj: CategoryExpense[]; pf: CategoryExpense[] };
 }
 
 export interface SpaceMember {
   id: string;
+  userId: string;
   name: string;
   email: string;
   role: SpaceRole;

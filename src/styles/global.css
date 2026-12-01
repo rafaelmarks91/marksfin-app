@@ -141,31 +141,85 @@ body {
     flex-direction: row;
   }
 
+  /* Menu lateral sempre recolhido: trilho de ícones; o nome aparece no tooltip. */
   .app-sidebar {
+    position: sticky;
+    top: 0;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: var(--space-4);
-    width: 240px;
+    width: 72px;
+    height: 100vh;
     flex-shrink: 0;
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-4) 0;
     background: var(--surface-card);
     border-right: 1px solid var(--border-default);
+    z-index: 20;
   }
 
-  .app-brand__logo {
+  .app-brand__icon {
     display: block;
-    width: 90%;
-    height: auto;
+    width: 36px;
+    height: 36px;
   }
 
   .app-nav--sidebar {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    align-items: center;
+    gap: var(--space-2);
   }
 
-  .app-nav--sidebar .app-nav__link {
-    justify-content: flex-start;
+  .app-sidebar .app-nav__link {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .app-sidebar .app-nav__link:hover {
+    background: var(--surface-page);
+    color: var(--text-primary);
+  }
+
+  .app-sidebar .app-nav__link--active,
+  .app-sidebar .app-nav__link--active:hover {
+    background: rgb(0 169 157 / 12%);
+    color: var(--brand-primary);
+  }
+
+  .app-sidebar .app-nav__link .nav-count {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    margin: 0;
+  }
+
+  .app-sidebar .app-nav__link::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 10px;
+    border-radius: var(--radius-control);
+    background: var(--text-primary);
+    color: var(--surface-card);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .app-sidebar .app-nav__link:hover::after,
+  .app-sidebar .app-nav__link:focus-visible::after {
+    opacity: 1;
   }
 
   .app-nav--bottom {
@@ -183,5 +237,11 @@ body {
 
   .app-main {
     padding: var(--space-8);
+  }
+
+  /* Telas de planilha usam a largura toda (o menu lateral já é recolhido). */
+  .app-main:has(.page--wide) {
+    max-width: none;
+    padding: var(--space-6) var(--space-6) var(--space-8);
   }
 }

@@ -3,13 +3,21 @@ import { Link } from "react-router-dom";
 import { Card } from "../components/Card";
 
 const links = [
-  { to: "/categorias", label: "Categorias", description: "Organize receitas e despesas." },
   {
-    to: "/compartilhamento",
-    label: "Compartilhamento",
-    description: "Convide e gerencie acessos.",
+    to: "/categorias",
+    label: "Categorias",
+    description: "Receitas, despesas e transferências PJ→PF.",
   },
-  { to: "/perfil", label: "Perfil e segurança", description: "Seus dados e sessão." },
+  {
+    to: "/notificacoes",
+    label: "Notificações",
+    description: "Lembretes de vencimento e push no celular.",
+  },
+  {
+    to: "/perfil",
+    label: "Perfil e segurança",
+    description: "Seus dados, senha e o compartilhamento do espaço.",
+  },
 ];
 
 export function MaisPage() {
