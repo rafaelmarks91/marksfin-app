@@ -14,11 +14,17 @@ import {
   operationTypeLabel,
   operationTypeTone,
 } from "../features/investments/labels";
+import { Modal } from "../components/Modal";
+import { useAuth } from "../features/auth/AuthContext";
 import {
-  mockInvestmentOperations,
-  mockPortfolioPositions,
-  mockPortfolioSummary,
-} from "../mocks/investments";
+  useBrokers,
+  useDeleteOperation,
+  useInvestmentOperations,
+  usePortfolioPositions,
+  usePortfolioSummary,
+} from "../features/investments/investmentQueries";
+import { OperationModal } from "../features/investments/OperationModal";
+import type { InvestmentOperation } from "../mocks/types";
 import {
   formatMoney,
   formatPercent,
@@ -50,15 +56,27 @@ const resultClass = {
 } as const;
 
 export function InvestmentsPage() {
+  const { spaceId, role } = useAuth();
+  const canEdit = role === "OWNER";
   const [tab, setTab] = useState<InvestmentsTab>("OVERVIEW");
-  const summary = mockPortfolioSummary;
-  const positions = mockPortfolioPositions;
-  const operations = mockInvestmentOperations;
+  const [isCreating, setIsCreating] = useState(false);
+  const [deleting, setDeleting] = useState<InvestmentOperation | null>(null);
+
+  const summaryQuery = usePortfolioSummary(spaceId);
+  const positionsQuery = usePortfolioPositions(spaceId);
+  const operationsQuery = useInvestmentOperations(spaceId);
+  const brokersQuery = useBrokers(spaceId);
+  const deleteOperation = useDeleteOperation(spaceId);
+
+  const summary = summaryQuery.data;
+  const positions = useMemo(() => positionsQuery.data ?? [], [positionsQuery.data]);
+  const operations = operationsQuery.data?.items ?? [];
   const stalePositions = positions.filter((position) => position.priceStale);
+  const allocation = useMemo(() => summary?.allocation ?? [], [summary]);
 
   const allocationOption: EChartsOption = useMemo(
     () => ({
-      color: summary.allocation.map((item) => assetClassColor[item.assetClass]),
+      color: allocation.map((item) => assetClassColor[item.assetClass]),
       tooltip: {
         trigger: "item",
         valueFormatter: (value) => formatMoney(value as number),
@@ -73,15 +91,38 @@ export function InvestmentsPage() {
           radius: ["45%", "70%"],
           avoidLabelOverlap: true,
           label: { show: false },
-          data: summary.allocation.map((item) => ({
+          data: allocation.map((item) => ({
             name: assetClassLabel[item.assetClass],
             value: Number(item.marketValue),
           })),
         },
       ],
     }),
-    [summary],
+    [allocation],
   );
+
+  if (summaryQuery.isLoading) {
+    return (
+      <div>
+        <h1 className="page-title">Investimentos</h1>
+        <p className="page-subtitle">Carregando a carteira…</p>
+      </div>
+    );
+  }
+
+  if (summaryQuery.isError || !summary) {
+    return (
+      <div>
+        <h1 className="page-title">Investimentos</h1>
+        <Card>
+          <EmptyState
+            title="Não foi possível carregar a carteira"
+            description="Tente de novo em instantes."
+          />
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -89,13 +130,10 @@ export function InvestmentsPage() {
         <div>
           <h1 className="page-title">Investimentos</h1>
           <p className="page-subtitle">
-            Dados de demonstração — posição em {formatShortDate(summary.date)}, pelo fechamento do
-            último pregão.
+            Posição em {formatShortDate(summary.date)}, pelo fechamento do último pregão da B3.
           </p>
         </div>
-        <Button variant="secondary" disabled>
-          Nova operação
-        </Button>
+        {canEdit && <Button onClick={() => setIsCreating(true)}>+ Nova operação</Button>}
       </div>
 
       <div className="section">
@@ -114,7 +152,18 @@ export function InvestmentsPage() {
         </div>
       )}
 
-      {tab === "OVERVIEW" && (
+      {tab === "OVERVIEW" && positions.length === 0 && (
+        <div className="section">
+          <Card>
+            <EmptyState
+              title="Nenhum ativo em carteira"
+              description="Registre a primeira compra em “Nova operação”. O preço de ações, FIIs, ETFs e BDRs é atualizado sozinho pelo fechamento da B3."
+            />
+          </Card>
+        </div>
+      )}
+
+      {tab === "OVERVIEW" && positions.length > 0 && (
         <>
           <div className="section grid-4">
             <StatCard label="Patrimônio investido" value={formatMoney(summary.marketValue)} />
@@ -141,7 +190,7 @@ export function InvestmentsPage() {
             <ChartCard
               title="Alocação por classe"
               option={allocationOption}
-              summary={summary.allocation.map((item) => ({
+              summary={allocation.map((item) => ({
                 label: assetClassLabel[item.assetClass],
                 value: `${formatMoney(item.marketValue)} (${formatPercent(item.percent)})`,
               }))}
@@ -149,16 +198,16 @@ export function InvestmentsPage() {
             <Card>
               <h3 className="chart-card__title">Maiores posições</h3>
               {positions.slice(0, 5).map((position) => (
-                <div className="transaction-row" key={position.assetId}>
-                  <div className="transaction-row__info">
+                <div className="investments-top__row" key={position.assetId}>
+                  <div className="investments-top__info">
                     <span
-                      className="transaction-row__dot"
+                      className="investments-top__dot"
                       style={{ background: assetClassColor[position.assetClass] }}
                       aria-hidden="true"
                     />
                     <div>
-                      <div className="transaction-row__description">{position.code}</div>
-                      <div className="transaction-row__meta">
+                      <div className="investments-top__code">{position.code}</div>
+                      <div className="investments-top__meta">
                         {assetClassLabel[position.assetClass]} ·{" "}
                         {formatPercent(position.portfolioPercent)} da carteira
                       </div>
@@ -269,7 +318,10 @@ export function InvestmentsPage() {
         <div className="section">
           <Card>
             {operations.length === 0 ? (
-              <EmptyState title="Nenhuma operação registrada" />
+              <EmptyState
+                title="Nenhuma operação registrada"
+                description="Compras, vendas e transferências entre corretoras aparecem aqui."
+              />
             ) : (
               <div className="table-scroll">
                 <table className="data-table investments-table">
@@ -290,7 +342,12 @@ export function InvestmentsPage() {
                       <th scope="col" className="is-numeric">
                         Taxas
                       </th>
-                      <th scope="col">Conta</th>
+                      <th scope="col">Corretora</th>
+                      {canEdit && (
+                        <th scope="col">
+                          <span className="sr-only">Ações</span>
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
@@ -315,7 +372,20 @@ export function InvestmentsPage() {
                         <td data-label="Taxas" className="is-numeric money">
                           {Number(operation.fees) > 0 ? formatMoney(operation.fees) : "—"}
                         </td>
-                        <td data-label="Conta">{operation.accountName}</td>
+                        <td data-label="Corretora">{operation.accountName}</td>
+                        {canEdit && (
+                          <td>
+                            <button
+                              type="button"
+                              className="icon-button"
+                              aria-label={`Excluir operação de ${operation.assetCode} em ${formatShortDate(operation.tradeDate)}`}
+                              title="Excluir"
+                              onClick={() => setDeleting(operation)}
+                            >
+                              🗑️
+                            </button>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -324,6 +394,50 @@ export function InvestmentsPage() {
             )}
           </Card>
         </div>
+      )}
+
+      {isCreating && spaceId && (
+        <OperationModal
+          spaceId={spaceId}
+          brokers={brokersQuery.data ?? []}
+          onClose={() => setIsCreating(false)}
+        />
+      )}
+
+      {deleting && (
+        <Modal
+          title="Excluir operação"
+          onClose={() => setDeleting(null)}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setDeleting(null)}>
+                Cancelar
+              </Button>
+              <Button
+                variant="primary"
+                disabled={deleteOperation.isPending}
+                onClick={() =>
+                  deleteOperation.mutate(deleting.id, { onSuccess: () => setDeleting(null) })
+                }
+              >
+                Excluir
+              </Button>
+            </>
+          }
+        >
+          <p>
+            {operationTypeLabel[deleting.type]} de {formatQuantity(deleting.quantity)}{" "}
+            {deleting.assetCode} em {formatShortDate(deleting.tradeDate)}. O preço médio e a posição
+            são recalculados.
+          </p>
+          {deleteOperation.isError && (
+            <p className="field__error" role="alert">
+              {deleteOperation.error instanceof Error
+                ? deleteOperation.error.message
+                : "Não foi possível excluir."}
+            </p>
+          )}
+        </Modal>
       )}
     </div>
   );

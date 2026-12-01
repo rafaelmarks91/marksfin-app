@@ -1,7 +1,7 @@
 # MarksFin — módulo de investimentos
 
 **Versão:** 0.1
-**Status:** fase 1 escrita (procedures em `0006_pbd_investimentos_fase1.sql`, rotas na API, rotina de cotações e tela com dados de demonstração) — procedures ainda não validadas num MariaDB real
+**Status:** fase 1 em produção (procedures em `0017_pbd_investimentos_fase1.sql`, rotas na API, rotina de cotações e tela ligada à API). As operações ficam numa corretora (conta `INVESTMENT`), cadastrada na própria tela de nova operação
 **Depende de:** espaços, autorização e contas (P0 do [backlog do MVP](./BACKLOG-MVP.md))
 
 Consolidador de carteira: reúne em um só lugar as posições que o usuário tem em várias
@@ -35,7 +35,7 @@ patrimônio do dashboard.
 
 | # | Decisão | Motivo |
 |---|---|---|
-| D1 | **B3 por importação de extratos, não pela API oficial.** | A API da Área do Investidor exige contratação como instituição/fintech, tarifação, avaliação e homologação. O MarksFin é pessoal e auto-hospedado. Os extratos que o próprio investidor baixa são oficiais, gratuitos e trazem os mesmos dados. Registrado como ADR-007 no repositório da API. |
+| D1 | **B3 por importação de extratos, não pela API oficial.** | A API da Área do Investidor exige contratação como instituição/fintech, tarifação, avaliação e homologação. O MarksFin é pessoal e auto-hospedado. Os extratos que o próprio investidor baixa são oficiais, gratuitos e trazem os mesmos dados. Registrado como ADR-010 no repositório da API. |
 | D2 | **Preço de fechamento diário, de fontes públicas.** | COTAHIST (B3), Tesouro Transparente, CVM e Banco Central são oficiais e gratuitos. Uma rotina noturna basta para um consolidador. |
 | D3 | **Carteira é um livro separado dos lançamentos.** | Compra e venda de ativos não viram `transactions`. A conta `INVESTMENT` continua representando o **saldo em dinheiro** na corretora; os ativos ficam em `investment_operations`. Evita misturar fluxo de caixa com variação de patrimônio. |
 | D4 | **Provento pode virar receita, por escolha do usuário.** | Ao registrar ou importar um provento pago, o usuário escolhe se ele gera uma receita (`INCOME`) na conta de custódia. O vínculo fica em `investment_income.transaction_id`; excluir o provento exclui a receita na mesma transação. |
@@ -60,7 +60,7 @@ valorizar a carteira do próprio usuário, sem redistribuir.
 
 ## 4. Modelo de dados
 
-Detalhes de colunas e restrições estão comentados na migração `0005_investimentos.sql`. Resumo:
+Detalhes de colunas e restrições estão comentados na migração `0016_investimentos.sql`. Resumo:
 
 ```text
 financial_spaces ──< assets (privados)       assets (globais, space_id NULL)

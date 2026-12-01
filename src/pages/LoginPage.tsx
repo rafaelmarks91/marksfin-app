@@ -9,6 +9,7 @@ import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
 import { PasswordField } from "../components/PasswordField";
 import { useAuth } from "../features/auth/AuthContext";
+import { ApiError } from "../lib/api";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Informe seu e-mail.").email("E-mail inválido."),
@@ -40,8 +41,12 @@ export function LoginPage() {
     try {
       await login(values.email, values.password);
       navigate("/", { replace: true });
-    } catch {
-      setFormError("Não foi possível entrar. Tente novamente.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setFormError("E-mail ou senha incorretos.");
+      } else {
+        setFormError("Não foi possível entrar. Tente novamente.");
+      }
     }
   }
 
@@ -79,11 +84,6 @@ export function LoginPage() {
               {isSubmitting ? "Entrando…" : "Entrar"}
             </Button>
           </form>
-
-          <p className="login-card__hint">
-            Protótipo do MVP: qualquer e-mail e senha entram. A autenticação real chega no Marco 1,
-            junto da API.
-          </p>
 
           <p className="login-card__footer">
             <a href="#">Esqueci minha senha</a>

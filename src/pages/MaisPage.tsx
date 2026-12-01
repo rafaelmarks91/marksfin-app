@@ -11,14 +11,18 @@ const links = [
   {
     to: "/categorias",
     label: "Categorias e tags",
-    description: "Organize receitas, despesas e agrupamentos.",
+    description: "Receitas, despesas, transferências PJ→PF e tags da planilha.",
   },
   {
-    to: "/compartilhamento",
-    label: "Compartilhamento",
-    description: "Convide e gerencie acessos.",
+    to: "/notificacoes",
+    label: "Notificações",
+    description: "Lembretes de vencimento e push no celular.",
   },
-  { to: "/perfil", label: "Perfil e segurança", description: "Seus dados e sessão." },
+  {
+    to: "/perfil",
+    label: "Perfil e segurança",
+    description: "Seus dados, senha e o compartilhamento do espaço.",
+  },
 ];
 
 export function MaisPage() {

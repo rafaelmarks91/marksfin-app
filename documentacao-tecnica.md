@@ -2,18 +2,23 @@
 
 **Versão:** 0.1  
 **Status:** proposta inicial  
-**Objetivo:** aplicação financeira pessoal, auto-hospedada, acessível por web e como PWA, com compartilhamento de visualização por convite.
+**Objetivo:** aplicação financeira multiusuário, auto-hospedada, acessível por web e como PWA, com compartilhamento de visualização por convite. Cadastro fechado: quem entra é convidado por um administrador — pensado desde já para eventualmente compartilhar com amigos, cada um com conta própria e independente.
 
 ## 1. Escopo do MVP
 
 ### Incluído
 
-- Cadastro, login, logout e recuperação de senha.
-- Criação automática de um espaço financeiro para o novo usuário.
-- Cadastro de contas financeiras.
-- Cadastro de categorias próprias.
-- Receitas, despesas e transferências.
-- Dashboard mensal com saldo, receitas, despesas e distribuição por categoria.
+- Login, logout e recuperação de senha. Cadastro só por convite de administrador (sem rota
+  pública de auto-cadastro).
+- Painel de administração da plataforma (SPA separada, `master.marksfin.com.br`): listar
+  usuários, ativar/desativar conta, convidar novo usuário.
+- Criação automática de um espaço financeiro para o novo usuário ao aceitar o convite.
+- Duas contas fixas, PJ e PF (sem cadastro de contas): a PJ recebe, paga as despesas da empresa
+  e transfere para a PF; a PF paga as despesas pessoais com o que recebeu. Ver ADR-008 no
+  repositório da API.
+- Cadastro de categorias próprias (receita, despesa e transferência PJ→PF).
+- Planilha mensal por conta, com saldo acumulado e imposto automático.
+- Dashboard mensal com o fluxo de cada conta, evolução dos saldos e despesas por categoria.
 - Convite de usuários por e-mail.
 - Acesso de convidados em modo somente leitura.
 - Revogação de acesso pelo proprietário.
@@ -35,6 +40,19 @@
 - Parcelamento, fatura de cartão e recorrências automáticas. Esses itens ficam planejados para a segunda etapa.
 
 ## 2. Perfis e regras de acesso
+
+`OWNER` e `VIEWER` são papéis **dentro de um espaço financeiro**. Administrador
+(`users.is_admin`) é um nível diferente, **da plataforma inteira** — não pertence a nenhum
+espaço específico e não visualiza dados financeiros de ninguém por padrão, só gerencia contas.
+
+### Administrador (plataforma)
+
+- Convida novos usuários por e-mail (cria conta nova e independente, não acesso a um espaço
+  existente).
+- Lista usuários, ativa e desativa contas (desativar revoga sessões na hora).
+- Não acessa dashboards, contas ou lançamentos de ninguém — administração de conta, não de
+  dados financeiros.
+- Acessa por uma SPA separada (`master.marksfin.com.br`), não pelo app principal.
 
 ### Proprietário (`OWNER`)
 
@@ -60,27 +78,34 @@ O modelo permite adicionar futuramente o papel `EDITOR` sem alterar o relacionam
 4. Um convite deve ser de uso único, possuir expiração e armazenar somente o hash do token.
 5. Um usuário não pode remover o último proprietário do espaço.
 6. O front-end nunca é a autoridade de permissão; a API valida cada operação.
+7. Uma conta só nasce aceitando um convite de administrador; não existe cadastro público.
+8. `is_admin` é checado dentro da própria stored procedure, não só no backend ou no front.
 
 ## 3. Arquitetura
 
 ```text
-Navegador / PWA
-      │ HTTPS + JSON
-      ▼
-React + Vite
-      │ /api
-      ▼
-Node.js + Fastify
-      ├── autenticação e autorização
-      ├── regras financeiras
-      ├── convites
-      └── relatórios
-      │
-      ▼
-MariaDB
+app.marksfin.com.br          master.marksfin.com.br
+(React + Vite, SPA)          (React + Vite, SPA separada)
+      │                             │
+      └──────────┬──────────────────┘
+                 │ HTTPS + JSON, /api
+                 ▼
+      Node.js + Fastify (marksfin-api, processo único)
+           ├── autenticação e sessão (is_admin decide /admin)
+           ├── regras financeiras
+           ├── convites (compartilhamento e cadastro)
+           └── relatórios
+                 │
+                 ▼
+              MariaDB
 ```
 
-Um proxy reverso encerra o HTTPS e encaminha `/api` para o back-end e as demais rotas para o front-end. O MariaDB permanece disponível apenas na rede interna dos contêineres.
+Duas SPAs, dois domínios, uma API só — `master.marksfin.com.br` não é um deploy separado do
+back-end, é só outro front-end estático chamando as mesmas rotas `/api/v1/admin/*`, protegidas
+por `is_admin`. Um vhost Apache por domínio encerra o HTTPS e serve os arquivos estáticos do
+front correspondente, encaminhando `/api` pro mesmo processo PM2 nos dois casos (ver
+[README da API](https://github.com/rafaelmarks91/marksfin-api/blob/main/README.md)). O MariaDB
+fica acessível só localmente no servidor, nunca exposto.
 
 ### Tecnologias propostas
 
@@ -379,7 +404,7 @@ documentação de leitura do schema.
 9. Perfil e segurança.
 10. Seleção de espaço, quando o usuário possui acesso a mais de um.
 
-Na navegação principal: **Visão geral**, **Lançamentos**, **Contas** e **Mais**. No celular, usar barra inferior; no desktop, menu lateral.
+Na navegação principal: **Visão geral**, **Lançamentos**, **Categorias** e **Perfil** (no celular: **Visão geral**, **Lançamentos** e **Mais**). No celular, usar barra inferior; no desktop, menu lateral.
 
 ## 9. Dashboard mínimo
 

@@ -2,17 +2,28 @@
 
 Este documento é o ponto de entrada para implementação do MVP. As decisões funcionais e técnicas detalhadas permanecem em [documentacao-tecnica.md](./documentacao-tecnica.md).
 
+Três repositórios (polyrepo): [`marksfin-api`](https://github.com/rafaelmarks91/marksfin-api)
+(back-end único, serve as duas SPAs), `marksfin-app` (este repositório — front-end principal,
+`app.marksfin.com.br`, e o kit de documentação/marca) e `marksfin-master` (painel de
+administração, `master.marksfin.com.br`, ainda por criar).
+
 ## Objetivo da primeira entrega
 
-Disponibilizar uma aplicação web responsiva e instalável que permita ao proprietário:
+Disponibilizar uma aplicação web responsiva e instalável, com cadastro fechado (só por convite
+de administrador), que permita ao proprietário de um espaço:
 
-- criar uma conta e entrar com segurança;
+- entrar com segurança e ser convidado a criar sua conta (não existe auto-cadastro público);
 - cadastrar contas financeiras e categorias;
 - registrar receitas, despesas e transferências;
 - visualizar um resumo mensal;
-- convidar outro usuário como visualizador;
+- convidar outro usuário como visualizador do seu espaço;
 - revogar esse acesso quando desejar;
-- exportar seus lançamentos em CSV.
+- exportar seus lançamentos em CSV;
+
+e que permita ao administrador (painel `master.marksfin.com.br`, SPA separada):
+
+- convidar novos usuários por e-mail;
+- listar usuários e ativar/desativar contas.
 
 ## Stack aprovada
 
@@ -88,11 +99,13 @@ O comando `dev` deve iniciar API e front-end juntos. O banco local será iniciad
 
 ### Marco 1 — Identidade
 
-- Cadastro e login.
+- Login. Cadastro só por convite (`signup_invitations`) — sem rota pública de auto-cadastro.
 - Sessão segura por cookie HTTP-only.
 - Logout, recuperação e redefinição de senha.
-- Criação automática do espaço financeiro do novo usuário.
+- Criação automática do espaço financeiro ao aceitar o convite de cadastro.
 - Seleção de espaço ativo.
+- Painel `marksfin-master`: login de admin, listar usuários, ativar/desativar, convidar novo
+  usuário. PBDs já prontas em `marksfin-api` (`0004_admin.sql`); falta o repositório do painel.
 
 ### Marco 2 — Financeiro
 
@@ -133,6 +146,7 @@ Uma funcionalidade só está pronta quando:
 
 ## Regras que não podem ser adiadas
 
+- Cadastro só acontece por convite de administrador; nunca existe rota pública de registro.
 - Todo recurso financeiro carrega `space_id`.
 - O papel `VIEWER` nunca escreve, mesmo por requisição manual.
 - Valores monetários usam `DECIMAL`, nunca `float`.

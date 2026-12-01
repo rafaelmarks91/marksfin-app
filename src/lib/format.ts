@@ -53,6 +53,11 @@ export function formatMonthShortLabel(isoMonth: string): string {
   return `${MONTH_ABBREVIATIONS[month - 1]}/${String(year).slice(2)}`;
 }
 
+export function currentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export function shiftMonth(isoMonth: string, delta: number): string {
   const [year, month] = isoMonth.split("-").map(Number);
   const date = new Date(year, month - 1 + delta, 1);

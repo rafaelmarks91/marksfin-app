@@ -11,20 +11,17 @@ const DashboardPage = lazy(() =>
 const TransactionsPage = lazy(() =>
   import("./pages/TransactionsPage").then((m) => ({ default: m.TransactionsPage })),
 );
-const AccountsPage = lazy(() =>
-  import("./pages/AccountsPage").then((m) => ({ default: m.AccountsPage })),
-);
 const InvestmentsPage = lazy(() =>
   import("./pages/InvestmentsPage").then((m) => ({ default: m.InvestmentsPage })),
 );
 const CategoriesPage = lazy(() =>
   import("./pages/CategoriesPage").then((m) => ({ default: m.CategoriesPage })),
 );
-const SharingPage = lazy(() =>
-  import("./pages/SharingPage").then((m) => ({ default: m.SharingPage })),
-);
 const ProfilePage = lazy(() =>
   import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })),
+);
+const NotificationsPage = lazy(() =>
+  import("./pages/NotificationsPage").then((m) => ({ default: m.NotificationsPage })),
 );
 const MaisPage = lazy(() => import("./pages/MaisPage").then((m) => ({ default: m.MaisPage })));
 
@@ -51,11 +48,11 @@ export function AppRouter() {
         >
           <Route index element={<DashboardPage />} />
           <Route path="/lancamentos" element={<TransactionsPage />} />
-          <Route path="/contas" element={<AccountsPage />} />
           <Route path="/investimentos" element={<InvestmentsPage />} />
           <Route path="/categorias" element={<CategoriesPage />} />
-          <Route path="/compartilhamento" element={<SharingPage />} />
+          <Route path="/compartilhamento" element={<Navigate to="/perfil" replace />} />
           <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/notificacoes" element={<NotificationsPage />} />
           <Route path="/mais" element={<MaisPage />} />
         </Route>
 
