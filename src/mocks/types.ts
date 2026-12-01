@@ -33,6 +33,18 @@ export interface Transaction {
   description: string;
   transactionDate: string;
   notes: string | null;
+  /** Tags do lançamento (agrupamentos livres, ex.: "Cartão de crédito"). */
+  tagIds: string[];
+}
+
+export interface Tag {
+  id: string;
+  name: string;
+  /** Cor em #RRGGBB. */
+  color: string;
+  isArchived: boolean;
+  /** Lançamentos ativos com esta tag. */
+  transactionsCount: number;
 }
 
 export interface CategoryBreakdownItem {

@@ -8,7 +8,11 @@ const links = [
     label: "Investimentos",
     description: "Carteira, preço médio e alocação.",
   },
-  { to: "/categorias", label: "Categorias", description: "Organize receitas e despesas." },
+  {
+    to: "/categorias",
+    label: "Categorias e tags",
+    description: "Organize receitas, despesas e agrupamentos.",
+  },
   {
     to: "/compartilhamento",
     label: "Compartilhamento",

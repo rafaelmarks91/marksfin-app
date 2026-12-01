@@ -116,20 +116,46 @@ Exemplo de despesa:
   "amount": "89.90",
   "description": "Supermercado",
   "transactionDate": "2026-09-21",
-  "notes": null
+  "notes": null,
+  "tagIds": ["uuid"]
 }
 ```
 
-Filtros de listagem: `from`, `to`, `accountId`, `categoryId`, `type`, `search`, `cursor`, `limit`. Ordenação padrão: `transaction_date DESC, id DESC`.
+`tagIds` é opcional (até 10, só tags ativas do espaço) e, no `PATCH`, substitui o conjunto inteiro
+— `[]` remove todas. Numa transferência, as duas pontas recebem as mesmas tags. Cada lançamento
+devolvido traz `tags: [{ "id", "name", "color" }]`.
 
-Resposta paginada:
+Filtros de listagem: `from`, `to`, `accountId`, `categoryId`, `tagId`, `type`, `search`, `cursor`, `limit`. Ordenação padrão: `transaction_date DESC, id DESC`.
+
+Resposta paginada, com os totais de todo o filtro (não só da página) — é o que responde "quanto
+passou no cartão este mês" com `tagId` + `from`/`to`:
 
 ```json
 {
   "items": [],
-  "nextCursor": null
+  "nextCursor": null,
+  "totals": { "income": "0.00", "expense": "1732.15" }
 }
 ```
+
+## Tags
+
+Agrupamentos livres de lançamentos, como “Cartão de crédito” ou “Viagem”. Diferente da categoria
+(uma por lançamento), um lançamento pode ter várias tags, de qualquer tipo, categoria ou conta.
+
+| Método | Rota | Leitura/escrita |
+|---|---|---|
+| GET | `/spaces/:spaceId/tags?includeArchived=true` | membro |
+| POST | `/spaces/:spaceId/tags` | `OWNER`; `201`, ou `200` quando reativa uma tag arquivada de mesmo nome |
+| PATCH | `/spaces/:spaceId/tags/:tagId` | `OWNER`; nome, cor ou `isArchived` |
+| DELETE | `/spaces/:spaceId/tags/:tagId` | `OWNER`; arquivamento — os lançamentos continuam marcados |
+
+```json
+{ "name": "Cartão de crédito", "color": "#5B5FEF" }
+```
+
+Resposta: `{ "id", "name", "color", "isArchived", "transactionsCount" }`. Nome único no espaço
+sem diferenciar maiúsculas (`409 TAG_JA_CADASTRADA`), até 40 caracteres; cor em `#RRGGBB`.
 
 ## Dashboard e exportação
 

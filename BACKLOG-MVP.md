@@ -39,6 +39,9 @@ Legenda: `P0` obrigatório para primeira entrega; `P1` importante logo após; `P
 - [ ] `P0` Calcular saldo por conta e consolidado.
 - [ ] `P0` Criar dashboard mensal.
 - [ ] `P1` Duplicar lançamento.
+- [ ] `P1` Tags de lançamento (ex.: “Cartão de crédito”): várias por lançamento, filtro com total
+  e gestão na tela de Categorias. Procedures (`0007`), rotas `/tags` e telas com dados de
+  demonstração escritas; falta validar no MariaDB e ligar às PBDs de lançamento.
 - [ ] `P1` Importar CSV/OFX.
 
 ## Compartilhamento

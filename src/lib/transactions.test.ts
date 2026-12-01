@@ -13,6 +13,7 @@ function makeTransaction(overrides: Partial<Transaction>): Transaction {
     description: "Teste",
     transactionDate: "2026-09-01",
     notes: null,
+    tagIds: [],
     ...overrides,
   };
 }

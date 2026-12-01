@@ -18,7 +18,8 @@ users ──< space_members >── financial_spaces
                               ├──< invitations
                               ├──< accounts
                               ├──< categories
-                              ├──< transactions
+                              ├──< transactions >──< transaction_tags >── tags
+                              ├──< tags
                               └──< audit_logs
 ```
 
@@ -67,6 +68,16 @@ Tipos: `INCOME` e `EXPENSE`. O nome é único por espaço e tipo entre registros
 Tipos: `INCOME`, `EXPENSE`, `TRANSFER_IN` e `TRANSFER_OUT`. O valor é sempre positivo. O efeito no saldo é derivado do tipo.
 
 Uma transferência cria duas linhas com o mesmo `transfer_group_id`. Criar, editar ou excluir os dois lados acontece na mesma transação do MariaDB.
+
+### Tag e TransactionTag
+
+`tags`: `id`, `space_id`, `name`, `color`, `is_archived`, `created_at`, `updated_at`.
+`transaction_tags`: `transaction_id`, `tag_id`, `created_at` (chave primária composta).
+
+Agrupamento livre, transversal a categorias e contas (ex.: “Cartão de crédito”). Um lançamento
+pode ter várias tags; numa transferência as duas pontas recebem as mesmas. Nome único por espaço.
+Arquivar a tag a tira do seletor, mas mantém os vínculos para o histórico. Criada em
+`0007_tags.sql`.
 
 ### Session
 

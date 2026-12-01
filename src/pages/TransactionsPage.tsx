@@ -5,8 +5,16 @@ import { Card } from "../components/Card";
 import { EmptyState } from "../components/EmptyState";
 import { Select } from "../components/Select";
 import { Tabs } from "../components/Tabs";
+import { TagChip } from "../components/TagChip";
 import { TextField } from "../components/TextField";
-import { findAccount, findCategory, mockCategories, mockTransactions } from "../mocks/data";
+import {
+  findAccount,
+  findCategory,
+  findTag,
+  mockCategories,
+  mockTags,
+  mockTransactions,
+} from "../mocks/data";
 import type { TransactionType } from "../mocks/types";
 import { accountsForProfile, profileTabs, type DashboardProfile } from "../lib/dashboard";
 import { buildMonthlyExpenseTable } from "../lib/budget";
@@ -26,6 +34,7 @@ export function TransactionsPage() {
   const [accountId, setAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [type, setType] = useState("");
+  const [tagId, setTagId] = useState("");
 
   const profileAccounts = useMemo(() => accountsForProfile(profile), [profile]);
   const profileAccountIds = useMemo(
@@ -53,10 +62,21 @@ export function TransactionsPage() {
       if (accountId && transaction.accountId !== accountId) return false;
       if (categoryId && transaction.categoryId !== categoryId) return false;
       if (type && transaction.type !== type) return false;
+      if (tagId && !transaction.tagIds.includes(tagId)) return false;
       if (term && !transaction.description.toLowerCase().includes(term)) return false;
       return true;
     });
-  }, [profileAccountIds, search, accountId, categoryId, type]);
+  }, [profileAccountIds, search, accountId, categoryId, type, tagId]);
+
+  // Com a API, este total vem pronto da listagem filtrada (CONTRATO-API.md, lançamentos).
+  const selectedTag = tagId ? findTag(tagId) : undefined;
+  const selectedTagExpense = useMemo(
+    () =>
+      transactions
+        .filter((transaction) => transaction.type === "EXPENSE")
+        .reduce((sum, transaction) => sum + Number(transaction.amount), 0),
+    [transactions],
+  );
 
   return (
     <div>
@@ -181,6 +201,14 @@ export function TransactionsPage() {
               </option>
             ))}
           </Select>
+          <Select label="Tag" value={tagId} onChange={(event) => setTagId(event.target.value)}>
+            <option value="">Todas</option>
+            {mockTags.map((tag) => (
+              <option key={tag.id} value={tag.id}>
+                {tag.isArchived ? `${tag.name} (arquivada)` : tag.name}
+              </option>
+            ))}
+          </Select>
           <Select label="Tipo" value={type} onChange={(event) => setType(event.target.value)}>
             <option value="">Todos</option>
             {Object.entries(transactionTypeLabel).map(([value, label]) => (
@@ -194,6 +222,20 @@ export function TransactionsPage() {
         <p className="page-subtitle">
           {transactions.length} de {totalForProfile} lançamentos de demonstração.
         </p>
+
+        {selectedTag && (
+          <div className="tag-summary" aria-live="polite">
+            <TagChip
+              name={selectedTag.name}
+              color={selectedTag.color}
+              archived={selectedTag.isArchived}
+            />
+            <span>
+              Despesas com esta tag no recorte:{" "}
+              <strong className="money">{formatMoney(selectedTagExpense)}</strong>
+            </span>
+          </div>
+        )}
 
         <Card>
           {transactions.length === 0 ? (
@@ -222,7 +264,26 @@ export function TransactionsPage() {
                     return (
                       <tr key={transaction.id}>
                         <td data-label="Data">{formatShortDate(transaction.transactionDate)}</td>
-                        <td data-label="Descrição">{transaction.description}</td>
+                        <td data-label="Descrição">
+                          <div className="transaction-description">
+                            {transaction.description}
+                            {transaction.tagIds.length > 0 && (
+                              <div className="tag-list">
+                                {transaction.tagIds.map((id) => {
+                                  const tag = findTag(id);
+                                  return tag ? (
+                                    <TagChip
+                                      key={id}
+                                      name={tag.name}
+                                      color={tag.color}
+                                      archived={tag.isArchived}
+                                    />
+                                  ) : null;
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        </td>
                         <td data-label="Conta">{account?.name ?? "—"}</td>
                         <td data-label="Categoria">{category?.name ?? "Transferência"}</td>
                         <td data-label="Tipo">

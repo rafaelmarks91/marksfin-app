@@ -1,7 +1,8 @@
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
-import { mockCategories } from "../mocks/data";
+import { TagChip } from "../components/TagChip";
+import { mockCategories, mockTags } from "../mocks/data";
 import type { Category } from "../mocks/types";
 
 function CategoryList({ categories }: { categories: Category[] }) {
@@ -35,7 +36,9 @@ export function CategoriesPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Categorias</h1>
-          <p className="page-subtitle">Organize receitas e despesas por categoria.</p>
+          <p className="page-subtitle">
+            Organize receitas e despesas por categoria e agrupe lançamentos com tags.
+          </p>
         </div>
         <Button variant="secondary" disabled>
           Nova categoria
@@ -51,6 +54,35 @@ export function CategoriesPage() {
           <h2 className="section-title">Despesas</h2>
           <CategoryList categories={expense} />
         </div>
+      </div>
+
+      <div className="section">
+        <div className="page-header">
+          <div>
+            <h2 className="section-title">Tags</h2>
+            <p className="page-subtitle">
+              Agrupamentos livres, como “Cartão de crédito”: um lançamento pode ter várias tags, de
+              qualquer categoria ou conta.
+            </p>
+          </div>
+          <Button variant="secondary" disabled>
+            Nova tag
+          </Button>
+        </div>
+        <Card>
+          {mockTags.map((tag) => (
+            <div className="category-row" key={tag.id}>
+              <TagChip name={tag.name} color={tag.color} archived={tag.isArchived} />
+              <div className="category-row__info">
+                <span className="page-subtitle">
+                  {tag.transactionsCount}{" "}
+                  {tag.transactionsCount === 1 ? "lançamento" : "lançamentos"}
+                </span>
+                {tag.isArchived && <Badge tone="neutral">Arquivada</Badge>}
+              </div>
+            </div>
+          ))}
+        </Card>
       </div>
     </div>
   );

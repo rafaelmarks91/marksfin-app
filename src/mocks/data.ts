@@ -1,4 +1,4 @@
-import type { Account, Category, Invitation, SpaceMember, Transaction } from "./types";
+import type { Account, Category, Invitation, SpaceMember, Tag, Transaction } from "./types";
 
 export const mockSpace = {
   name: "Finanças de Rafael",
@@ -167,7 +167,7 @@ export const mockCategories: Category[] = [
   },
 ];
 
-export const mockTransactions: Transaction[] = [
+const baseTransactions: Omit<Transaction, "tagIds">[] = [
   // Pessoa física — conta principal, reserva, carteira e corretora.
   {
     id: "tx-1",
@@ -657,6 +657,56 @@ export const mockTransactions: Transaction[] = [
   },
 ];
 
+// Tags de demonstração: "Cartão de crédito" agrupa despesas pagas no cartão, de categorias e
+// contas diferentes; "Viagem" está arquivada mas continua marcando o histórico de junho.
+const TAG_CARD = "tag-card";
+const TAG_REFUND = "tag-refund";
+const TAG_TRIP = "tag-trip";
+
+const tagsByTransaction: Record<string, string[]> = {
+  "tx-3": [TAG_CARD],
+  "tx-6": [TAG_CARD],
+  "tx-9": [TAG_REFUND],
+  "tx-10": [TAG_CARD],
+  "tx-12": [TAG_CARD],
+  "tx-13": [TAG_CARD],
+  "tx-15": [TAG_CARD],
+  "tx-27": [TAG_TRIP],
+};
+
+export const mockTransactions: Transaction[] = baseTransactions.map((transaction) => ({
+  ...transaction,
+  tagIds: tagsByTransaction[transaction.id] ?? [],
+}));
+
+function countTagged(tagId: string): number {
+  return mockTransactions.filter((transaction) => transaction.tagIds.includes(tagId)).length;
+}
+
+export const mockTags: Tag[] = [
+  {
+    id: TAG_CARD,
+    name: "Cartão de crédito",
+    color: "#5B5FEF",
+    isArchived: false,
+    transactionsCount: countTagged(TAG_CARD),
+  },
+  {
+    id: TAG_REFUND,
+    name: "Reembolsável",
+    color: "#00A99D",
+    isArchived: false,
+    transactionsCount: countTagged(TAG_REFUND),
+  },
+  {
+    id: TAG_TRIP,
+    name: "Viagem",
+    color: "#FFB020",
+    isArchived: true,
+    transactionsCount: countTagged(TAG_TRIP),
+  },
+];
+
 export const mockMembers: SpaceMember[] = [
   {
     id: "member-1",
@@ -691,4 +741,8 @@ export function findAccount(accountId: string): Account | undefined {
 export function findCategory(categoryId: string | null): Category | undefined {
   if (!categoryId) return undefined;
   return mockCategories.find((category) => category.id === categoryId);
+}
+
+export function findTag(tagId: string): Tag | undefined {
+  return mockTags.find((tag) => tag.id === tagId);
 }
