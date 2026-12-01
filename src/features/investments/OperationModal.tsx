@@ -148,7 +148,7 @@ export function OperationModal({ spaceId, brokers, onClose }: OperationModalProp
       }
     >
       <form
-        className="entry-form"
+        className="entry-form operation-form"
         onSubmit={(event) => {
           event.preventDefault();
           void handleSubmit();

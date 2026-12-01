@@ -1518,6 +1518,15 @@ form {
   color: var(--text-secondary);
 }
 
+.operation-form .entry-form__row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.operation-form .field__input {
+  width: 100%;
+  min-width: 0;
+}
+
 .operation-asset {
   display: flex;
   align-items: center;
