@@ -4,8 +4,11 @@ import {
   formatMoney,
   formatMonthLabel,
   formatMonthShortLabel,
+  formatPercent,
+  formatQuantity,
   formatShortDate,
   formatSignedMoney,
+  formatSignedPercent,
   shiftMonth,
 } from "./format";
 
@@ -58,5 +61,25 @@ describe("shiftMonth", () => {
 
   it("returns the same month when delta is zero", () => {
     expect(shiftMonth("2026-09", 0)).toBe("2026-09");
+  });
+});
+
+describe("formatQuantity", () => {
+  it("shows only the decimals the quantity has", () => {
+    expect(formatQuantity("150")).toBe("150");
+    expect(formatQuantity("1.25")).toBe("1,25");
+    expect(formatQuantity("1234.5")).toBe("1.234,5");
+  });
+});
+
+describe("formatPercent", () => {
+  it("formats with two decimals", () => {
+    expect(formatPercent("2.5")).toBe("2,50%");
+  });
+
+  it("adds the sign for results", () => {
+    expect(formatSignedPercent("2.53")).toBe("+2,53%");
+    expect(formatSignedPercent("-1.2")).toBe("-1,20%");
+    expect(formatSignedPercent("0")).toBe("0,00%");
   });
 });

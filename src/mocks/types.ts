@@ -73,3 +73,77 @@ export interface Invitation {
   status: InvitationStatus;
   createdAt: string;
 }
+
+// Investimentos — mesmo formato das respostas de /portfolio, /portfolio/positions e
+// /portfolio/operations (MODULO-INVESTIMENTOS.md §8). Valores sempre chegam prontos da API.
+
+export type AssetClass =
+  "STOCK" | "FII" | "ETF" | "BDR" | "TREASURY" | "FIXED_INCOME" | "FUND" | "OTHER";
+
+export type InvestmentOperationType =
+  "BUY" | "SELL" | "SUBSCRIPTION" | "TRANSFER_IN" | "TRANSFER_OUT" | "REDEMPTION" | "MATURITY";
+
+export interface PortfolioAllocationItem {
+  assetClass: AssetClass;
+  marketValue: string;
+  percent: string;
+}
+
+export interface PortfolioSummary {
+  date: string;
+  marketValue: string;
+  costBasis: string;
+  unrealizedResult: string;
+  unrealizedPercent: string | null;
+  realizedResult: string;
+  incomeLast12Months: string;
+  positionsCount: number;
+  priceStale: boolean;
+  allocation: PortfolioAllocationItem[];
+}
+
+export interface PortfolioPositionAccount {
+  accountId: string;
+  accountName: string;
+  quantity: string;
+}
+
+export interface PortfolioPosition {
+  assetId: string;
+  code: string;
+  name: string;
+  assetClass: AssetClass;
+  quantity: string;
+  averagePrice: string;
+  costBasis: string;
+  lastPrice: string | null;
+  lastPriceDate: string | null;
+  marketValue: string;
+  unrealizedResult: string;
+  unrealizedPercent: string | null;
+  realizedResult: string;
+  portfolioPercent: string;
+  priceStale: boolean;
+  accounts: PortfolioPositionAccount[];
+}
+
+export interface InvestmentOperation {
+  id: string;
+  accountId: string;
+  accountName: string;
+  assetId: string;
+  assetCode: string;
+  assetName: string;
+  assetClass: AssetClass;
+  type: InvestmentOperationType;
+  tradeDate: string;
+  settlementDate: string | null;
+  quantity: string;
+  unitPrice: string;
+  grossAmount: string;
+  fees: string;
+  withholdingTax: string;
+  notes: string | null;
+  source: "MANUAL" | "IMPORT";
+  createdAt: string;
+}

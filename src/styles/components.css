@@ -779,3 +779,43 @@ form {
 .app-sidebar__footer {
   margin-top: auto;
 }
+
+/* Investimentos */
+
+.investments-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+}
+
+.investments-asset {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.investments-asset__meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .investments-table th,
+  .investments-table td.is-numeric,
+  .investments-asset strong {
+    white-space: nowrap;
+  }
+
+  .investments-asset {
+    min-width: 180px;
+  }
+}
+
+@media (max-width: 767px) {
+  .investments-asset {
+    align-items: flex-end;
+    text-align: right;
+  }
+}

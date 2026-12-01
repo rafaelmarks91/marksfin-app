@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 import { Card } from "../components/Card";
 
 const links = [
+  {
+    to: "/investimentos",
+    label: "Investimentos",
+    description: "Carteira, preço médio e alocação.",
+  },
   { to: "/categorias", label: "Categorias", description: "Organize receitas e despesas." },
   {
     to: "/compartilhamento",

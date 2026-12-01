@@ -72,6 +72,23 @@ Legenda: `P0` obrigatório para primeira entrega; `P1` importante logo após; `P
 - [ ] `P0` Exportação CSV exclusiva do proprietário.
 - [ ] `P1` Fluxo de exportação e exclusão integral da conta.
 
+## Investimentos (pós-MVP)
+
+Especificação em [MODULO-INVESTIMENTOS.md](./MODULO-INVESTIMENTOS.md). Depende de espaços,
+autorização e contas.
+
+- [ ] `P1` Schema do módulo — escrito em `0005_investimentos.sql` na API; falta aplicar e validar num MariaDB real (roteiro em `backend-backlog.md`).
+- [ ] `P1` Fase 1 — catálogo de ativos, operações manuais, posição com preço médio. Procedures
+  (`0006`), rotas e tela com dados de demonstração escritas; falta validar as procedures no
+  MariaDB e ligar a tela à API.
+- [ ] `P1` Fase 1 — rotina de fechamento diário pelo `COTAHIST` da B3. Escrita
+  (`npm run jobs:cotacoes`, processo `marksfin-jobs`); falta conferir com um arquivo real.
+- [ ] `P1` Fase 2 — importar extratos de Negociação e Movimentação da Área do Investidor.
+- [ ] `P1` Fase 2 — conciliar com o extrato de Posição.
+- [ ] `P2` Fase 3 — proventos (com receita opcional), eventos corporativos, Tesouro, fundos e renda fixa na curva.
+- [ ] `P2` Fase 4 — rentabilidade por cotas contra CDI/IPCA e patrimônio total no dashboard.
+- [ ] `P2` Fase 5 — apoio à declaração de IR.
+
 ## Cenário de aceite final
 
 1. João cria sua conta e recebe o espaço “Finanças de João”.

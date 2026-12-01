@@ -25,7 +25,9 @@
 
 - Integração automática com bancos e Open Finance.
 - Aplicativos nativos para Android e iOS.
-- Investimentos com cotação em tempo real.
+- Investimentos com cotação em tempo real. O consolidador de carteira, com preço de fechamento
+  diário e importação dos extratos da B3, está especificado à parte em
+  [MODULO-INVESTIMENTOS.md](./MODULO-INVESTIMENTOS.md) e entra depois do MVP.
 - Emissão de notas ou recursos contábeis.
 - Múltiplas moedas e conversão cambial.
 - Pagamentos pela aplicação.

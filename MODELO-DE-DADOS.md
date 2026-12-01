@@ -84,6 +84,14 @@ O cookie contém o token opaco; o banco armazena seu hash. Revogação de senha 
 
 Eventos mínimos: convite criado, aceito e revogado; membro removido; exportação; lançamento criado, alterado e excluído; login bloqueado por excesso de tentativas.
 
+## Módulo de investimentos (pós-MVP)
+
+Tabelas criadas por `0005_investimentos.sql`: `assets`, `asset_prices`, `benchmark_rates`,
+`investment_import_batches`, `custody_account_links`, `investment_operations`,
+`corporate_events`, `investment_income` e `portfolio_daily`. Quantidades usam `DECIMAL(24,8)` e
+preços unitários `DECIMAL(20,8)`; dinheiro continua em `DECIMAL(15,2)`. Relações, regras de
+cálculo e decisões em [MODULO-INVESTIMENTOS.md](./MODULO-INVESTIMENTOS.md).
+
 ## Índices prioritários
 
 ```text

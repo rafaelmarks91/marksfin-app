@@ -26,6 +26,7 @@ A API roda em um repositório irmão, `marksfin-api`, na porta 3333.
 - [Modelo de dados](./MODELO-DE-DADOS.md)
 - [Contrato da API](./CONTRATO-API.md)
 - [Sistema visual](./SISTEMA-VISUAL.md)
+- [Módulo de investimentos](./MODULO-INVESTIMENTOS.md) — proposta pós-MVP
 
 ## Marca e imagens
 

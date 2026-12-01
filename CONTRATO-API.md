@@ -148,3 +148,8 @@ O dashboard devolve strings decimais para `balance`, `income`, `expense` e `resu
 - `Idempotency-Key`: recomendado na criação de transferências e convites.
 - Cookie de sessão: `HttpOnly; Secure; SameSite=Lax; Path=/`.
 
+## Investimentos (pós-MVP)
+
+Rotas sob `/spaces/:spaceId/portfolio` e `/spaces/:spaceId/assets`, com as mesmas regras de
+papel (leitura para membro, escrita para `OWNER`). Lista completa e exemplos em
+[MODULO-INVESTIMENTOS.md](./MODULO-INVESTIMENTOS.md#8-contrato-da-api).

@@ -14,6 +14,9 @@ const TransactionsPage = lazy(() =>
 const AccountsPage = lazy(() =>
   import("./pages/AccountsPage").then((m) => ({ default: m.AccountsPage })),
 );
+const InvestmentsPage = lazy(() =>
+  import("./pages/InvestmentsPage").then((m) => ({ default: m.InvestmentsPage })),
+);
 const CategoriesPage = lazy(() =>
   import("./pages/CategoriesPage").then((m) => ({ default: m.CategoriesPage })),
 );
@@ -49,6 +52,7 @@ export function AppRouter() {
           <Route index element={<DashboardPage />} />
           <Route path="/lancamentos" element={<TransactionsPage />} />
           <Route path="/contas" element={<AccountsPage />} />
+          <Route path="/investimentos" element={<InvestmentsPage />} />
           <Route path="/categorias" element={<CategoriesPage />} />
           <Route path="/compartilhamento" element={<SharingPage />} />
           <Route path="/perfil" element={<ProfilePage />} />

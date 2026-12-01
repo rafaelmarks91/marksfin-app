@@ -58,3 +58,31 @@ export function shiftMonth(isoMonth: string, delta: number): string {
   const date = new Date(year, month - 1 + delta, 1);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
+
+const quantityFormatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 8 });
+
+const percentFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Quantidade de ativo: sem casas fixas, até 8 (Tesouro e fundos usam frações). */
+export function formatQuantity(value: string | number): string {
+  const amount = typeof value === "string" ? Number(value) : value;
+  return quantityFormatter.format(amount);
+}
+
+/** Percentual já calculado pela API ("2.53" → "2,53%"). */
+export function formatPercent(value: string | number): string {
+  const amount = typeof value === "string" ? Number(value) : value;
+  return `${percentFormatter.format(amount)}%`;
+}
+
+/** Percentual com sinal, para resultado ("2.53" → "+2,53%", "-1.2" → "-1,20%"). */
+export function formatSignedPercent(value: string | number): string {
+  const amount = typeof value === "string" ? Number(value) : value;
+  const formatted = formatPercent(Math.abs(amount));
+  if (amount > 0) return `+${formatted}`;
+  if (amount < 0) return `-${formatted}`;
+  return formatted;
+}

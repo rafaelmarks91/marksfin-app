@@ -14,6 +14,7 @@ const sidebarNavItems = [
   { to: "/", label: "Visão geral", end: true },
   { to: "/lancamentos", label: "Lançamentos", end: false },
   { to: "/contas", label: "Contas", end: false },
+  { to: "/investimentos", label: "Investimentos", end: false },
   { to: "/categorias", label: "Categorias", end: false },
   { to: "/compartilhamento", label: "Compartilhamento", end: false },
   { to: "/perfil", label: "Perfil e segurança", end: false },
